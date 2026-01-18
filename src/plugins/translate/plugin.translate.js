@@ -1,5 +1,5 @@
 // @ts-check
-import { html, LitElement } from 'lit';
+import { html, LitElement, nothing } from 'lit';
 import { BookReaderPlugin } from '../../BookReaderPlugin.js';
 import { customElement, property } from 'lit/decorators.js';
 import { TranslationManager } from "./TranslationManager.js";
@@ -60,7 +60,24 @@ export class TranslatePlugin extends BookReaderPlugin {
    */
   loadingModel = true;
 
-  textSelectionManager = new TextSelectionManager('.BRtranslateLayer', this.br, {selectionElement: [".BRlineElement"]}, 1);
+  textSelectionManager = new TextSelectionManager('.BRtranslateLayer', this.br, { selectionElement: [".BRlineElement"] }, 1);
+
+  /**
+   * @type {boolean} showPromotion - Whether to promote the translation menu
+   */
+  showPromotion = false;
+
+  shouldPromoteTranslation() {
+    // Check if feature is enabled
+    if (!this.options.enabled) return false;
+
+    const bookLang = this.br.options.bookLanguage ? toISO6391(this.br.options.bookLanguage.replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, "")) : 'en';
+    // @ts-ignore
+    const browserLang = navigator.language ? toISO6391(navigator.language) : 'en';
+
+    // Different languages?
+    return bookLang !== browserLang;
+  }
 
   async init() {
     const currentLanguage = toISO6391(this.br.options.bookLanguage.replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, ""));
@@ -71,13 +88,15 @@ export class TranslatePlugin extends BookReaderPlugin {
       return;
     }
 
+    this.showPromotion = this.shouldPromoteTranslation();
+
     this.translationManager.publicPath = this.br.options.imagesBaseURL.replace(/\/+$/, '') + '/..';
 
     /**
      * @param {*} ev
      * @param {object} eventProps
     */
-    this.br.on('textLayerRendered', async (_, {pageIndex, pageContainer}) => {
+    this.br.on('textLayerRendered', async (_, { pageIndex, pageContainer }) => {
       // Stops invalid models from running, also prevents translation on page load
       // TODO check if model has finished loading or if it exists
       if (!this.translationManager) {
@@ -93,7 +112,7 @@ export class TranslatePlugin extends BookReaderPlugin {
      * @param {*} ev
      * @param {object} eventProps
     */
-    this.br.on('pageVisible', (_, {pageContainerEl}) => {
+    this.br.on('pageVisible', (_, { pageContainerEl }) => {
       if (!this.translationManager.active) {
         return;
       }
@@ -109,6 +128,10 @@ export class TranslatePlugin extends BookReaderPlugin {
     // time to render the rest of bookreader, which _render depends on
     this.langToCode = this.translationManager.toLanguages[0].code;
     this._render();
+
+    if (this.showPromotion) {
+      this.br.shell.addMenuShortcut('translate');
+    }
   }
 
   /** @param {HTMLElement} page*/
@@ -267,7 +290,7 @@ export class TranslatePlugin extends BookReaderPlugin {
       // Line heights for smaller paragraphs occasionally need a minor adjustment
       const newLineHeight = scrollHeight / lines;
       $(paragEl).css({
-        "line-height" : `${newLineHeight}px`,
+        "line-height": `${newLineHeight}px`,
         "overflow": "visible",
       });
     }
@@ -313,10 +336,10 @@ export class TranslatePlugin extends BookReaderPlugin {
     this._render();
     if (!this.userToggleTranslate) {
       this.clearAllTranslations();
-      this.br.trigger('translationDisabled', { });
+      this.br.trigger('translationDisabled', {});
       this.textSelectionManager.detach();
     } else {
-      this.br.trigger('translationEnabled', { });
+      this.br.trigger('translationEnabled', {});
       this.translateActivePageContainerElements();
       this.textSelectionManager.attach();
     }
@@ -326,21 +349,64 @@ export class TranslatePlugin extends BookReaderPlugin {
   * Update translation side menu
   */
   _render() {
+    const icon = html`
+      <style>
+        @keyframes br-pulse {
+          0% {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 0 rgba(44, 123, 229, 0.7);
+          }
+          70% {
+            transform: scale(1);
+            box-shadow: 0 0 0 6px rgba(44, 123, 229, 0);
+          }
+          100% {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 0 rgba(44, 123, 229, 0);
+          }
+        }
+      </style>
+      <div class="BRtranslateIcon" style="display:flex;align-items:center;justify-content:center;position:relative;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-languages">
+          <path d="m5 8 6 6"/>
+          <path d="m4 14 6-6 2-3"/>
+          <path d="M2 5h12"/>
+          <path d="M7 2h1"/>
+          <path d="m22 22-5-10-5 10"/>
+          <path d="M14 18h6"/>
+        </svg>
+        ${this.showPromotion ? html`
+          <div class="BRtranslateNotificationDot" style="
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 10px;
+            height: 10px;
+            background-color: #2c7be5;
+            border-radius: 50%;
+            border: 2px solid white;
+            animation: br-pulse 2s infinite;
+          "></div>
+        ` : nothing}
+      </div>
+    `;
+
     this.br.shell.menuProviders['translate'] = {
       id: 'translate',
-      icon: html`<img src='${this.br.options.imagesBaseURL}/translate.svg' width="26"/>`,
+      icon: icon,
       label: 'Translate',
       component: html`<br-translate-panel
+        .showPromotion=${this.showPromotion}
         @connected="${e => {
-        this._panel = e.target;
-        this._panel.fromLanguages = this.translationManager.fromLanguages;
-        this._panel.toLanguages = this.translationManager.toLanguages;
-        this._panel.userTranslationActive = this.userToggleTranslate;
-        this._panel.detectedToLang = this.langToCode;
-        this._panel.detectedFromLang = this.langFromCode;
-        this._panel.loadingModel = this.loadingModel;
-      }
-      }"
+          this._panel = e.target;
+          this._panel.fromLanguages = this.translationManager.fromLanguages;
+          this._panel.toLanguages = this.translationManager.toLanguages;
+          this._panel.userTranslationActive = this.userToggleTranslate;
+          this._panel.detectedToLang = this.langToCode;
+          this._panel.detectedFromLang = this.langFromCode;
+          this._panel.loadingModel = this.loadingModel;
+        }
+        }"
         @langFromChanged="${this.handleFromLangChange}"
         @langToChanged="${this.handleToLangChange}"
         @toggleTranslation="${this.handleToggleTranslation}"
@@ -352,9 +418,21 @@ export class TranslatePlugin extends BookReaderPlugin {
         .detectedToLang=${this.langToCode}
         .loadingModel=${this.loadingModel}
         class="translate-panel"
-      />`,
+      ></br-translate-panel>`,
     };
+
+    // Update menu contents
     this.br.shell.updateMenuContents();
+
+    // Force update if already in shortcuts
+    if (this.br.shell && this.br.shell.menuShortcuts) {
+      const idx = this.br.shell.menuShortcuts.findIndex(m => m.id === 'translate');
+      if (idx !== -1) {
+        this.br.shell.menuShortcuts[idx] = this.br.shell.menuProviders['translate'];
+        this.br.shell.menuShortcuts = [...this.br.shell.menuShortcuts]; // trigger lit update
+        this.br.shell.emitMenuShortcutsUpdated();
+      }
+    }
   }
 }
 BookReader?.registerPlugin('translate', TranslatePlugin);
@@ -369,6 +447,8 @@ export class BrTranslatePanel extends LitElement {
   @property({ type: String }) detectedFromLang = '';
   @property({ type: String }) detectedToLang = '';
   @property({ type: Boolean }) loadingModel;
+  /** @type {boolean} */
+  @property({ type: Boolean }) showPromotion = false;
 
   /** @override */
   createRenderRoot() {
@@ -383,6 +463,11 @@ export class BrTranslatePanel extends LitElement {
 
   render() {
     return html`<div class="app" style="margin-top: 5%;padding-right: 5px;">
+      ${this.showPromotion ? html`
+        <div class="promotion-message" style="background-color: #2c7be5; color: white; padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; font-weight: 500;">
+          Translation Available: We noticed this book is in a different language.
+        </div>
+      ` : nothing}
       <div
         class="disclaimer"
         id="disclaimerMessage"
@@ -399,7 +484,7 @@ export class BrTranslatePanel extends LitElement {
                         ?selected=${lang.code == this.detectedToLang}
                         > ${lang.name ? lang.name : lang.code} </option>`;
     })
-          }
+      }
           </select>
         </label>
       </div>
@@ -419,12 +504,12 @@ export class BrTranslatePanel extends LitElement {
           </summary>
           <select id="lang-from" name="from" class="lang-select" value=${this.detectedFromLang} @change="${this._onLangFromChange}" style="width:65%; margin-top: 3%; margin-bottom: 3%">
           ${sortBy(this.fromLanguages, ((lang) => lang.name.toLowerCase()
-          )).map((lang) => {
-            return html`<option value="${lang.code}"
+      )).map((lang) => {
+        return html`<option value="${lang.code}"
                       ?selected=${lang.code == this.detectedFromLang}
                       >${lang.name ? lang.name : lang.code} </option>`;
-          })
-          }
+      })
+      }
           </select>
       </details>
       <div class="footer" id="status" style="margin-top:5%">
@@ -481,9 +566,9 @@ export class BrTranslatePanel extends LitElement {
 
   _toggleTranslation(event) {
     const toggleTranslateEvent = new CustomEvent('toggleTranslation', {
-      detail: {value: event.target.value},
+      detail: { value: event.target.value },
       bubbles: true,
-      composed:true,
+      composed: true,
     });
     this.userTranslationActive = !this.userTranslationActive;
     this.dispatchEvent(toggleTranslateEvent);

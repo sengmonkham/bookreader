@@ -2,49 +2,51 @@
 <!-- This demo mirrors, as far as possible, the archive.org BookReader configuration and functionality
    please keep up to date as BookReader evolves -->
 <html lang="en">
+
 <head>
   <title>bookreader demo internetArchive</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
 
-    <!-- WC dependencies -->
-    <script type="text/javascript" src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es2015%2Ces5%2CglobalThis"></script>
-    <script type="text/javascript" src="https://unpkg.com/lit@2.1.2/polyfill-support.js"></script>
-    <script type="text/javascript" src="https://unpkg.com/@webcomponents/webcomponentsjs@2.2.10/webcomponents-bundle.js"></script>
+  <!-- WC dependencies -->
+  <script type="text/javascript"
+    src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es2015%2Ces5%2CglobalThis"></script>
+  <script type="text/javascript" src="https://unpkg.com/lit@2.1.2/polyfill-support.js"></script>
+  <script type="text/javascript"
+    src="https://unpkg.com/@webcomponents/webcomponentsjs@2.2.10/webcomponents-bundle.js"></script>
 
-    <!-- JS dependencies -->
-    <script src="../BookReader/webcomponents-bundle.js"></script>
-    <script src="../BookReader/jquery-3.js"></script>
-    
-    <!-- Bookreader -->
-    <script src="../BookReader/BookReader.js"></script>
-    <link rel="stylesheet" href="../BookReader/BookReader.css"/>
+  <!-- JS dependencies -->
+  <script src="../BookReader/webcomponents-bundle.js"></script>
+  <script src="../BookReader/jquery-3.js"></script>
 
-    <!-- plugins needed for archive.org, in same order as archive.org -->
-    <script src="../BookReader/plugins/plugin.search.js"></script>
-    <script src="../BookReader/plugins/plugin.chapters.js"></script>
-    <script src="../BookReader/plugins/plugin.tts.js"></script>
-    <script src="../BookReader/plugins/plugin.url.js"></script>
-    <script src="../BookReader/plugins/plugin.autoplay.js"></script>
-    <script src="../BookReader/plugins/plugin.resume.js"></script>
-    <script src="../BookReader/plugins/plugin.archive_analytics.js"></script>
-    <script src="../BookReader/plugins/plugin.text_selection.js"></script>
-    <script src="../BookReader/plugins/plugin.experiments.js"></script>
+  <!-- Bookreader -->
+  <script src="../BookReader/BookReader.js"></script>
+  <link rel="stylesheet" href="../BookReader/BookReader.css" />
 
-    <script type="module" src="../BookReader/ia-bookreader-bundle.js"></script>
+  <!-- plugins needed for archive.org, in same order as archive.org -->
+  <script src="../BookReader/plugins/plugin.search.js"></script>
+  <script src="../BookReader/plugins/plugin.chapters.js"></script>
+  <script src="../BookReader/plugins/plugin.tts.js"></script>
+  <script src="../BookReader/plugins/plugin.url.js"></script>
+  <script src="../BookReader/plugins/plugin.autoplay.js"></script>
+  <script src="../BookReader/plugins/plugin.resume.js"></script>
+  <script src="../BookReader/plugins/plugin.archive_analytics.js"></script>
+  <script src="../BookReader/plugins/plugin.text_selection.js"></script>
+  <script src="../BookReader/plugins/plugin.experiments.js"></script>
+  <script src="../BookReader/plugins/plugin.translate.js?v=cachebust4"></script>
 
-    <link rel="stylesheet" href="BookReaderDemo.css"/>
+  <script type="module" src="../BookReader/ia-bookreader-bundle.js"></script>
 
-    <!-- IA scripts -->
-    <script src="https://archive.org/bookreader/BookReaderJSIA.js"></script>
+  <link rel="stylesheet" href="BookReaderDemo.css" />
 
-  </head>
+  <!-- IA scripts -->
+  <script src="https://archive.org/bookreader/BookReaderJSIA.js"></script>
+
+</head>
 
 <body>
   <section class="theater" style="width: 100%; overflow: hidden; background-color: black;">
-    <ia-bookreader
-      baseHost="archive.org"
-    >
+    <ia-bookreader baseHost="archive.org">
       <div id="IABookReaderWrapper" slot="main">
         <div id="BookReader" class="BookReader"></div>
       </div>
@@ -67,6 +69,7 @@
       width: inherit;
       padding: 10px;
     }
+
     .demo {
       border: 1px solid white;
       padding: 10px;
@@ -92,7 +95,9 @@
           </ul>
         </li>
         <li>
-          Misc non-English book (<a href="https://archive.org/search?query=%21language%3Aeng&sort=-week&and%5B%5D=lending%3A%22is_readable%22&and%5B%5D=mediatype%3A%22texts%22">Search for more</a>)
+          Misc non-English book (<a
+            href="https://archive.org/search?query=%21language%3Aeng&sort=-week&and%5B%5D=lending%3A%22is_readable%22&and%5B%5D=mediatype%3A%22texts%22">Search
+            for more</a>)
           <ul>
             <li>
               French: <a href="/BookReaderDemo/demo-internetarchive.html?ocaid=lecomtedemontecr01dumauoft">
@@ -102,7 +107,9 @@
           </ul>
         </li>
         <li>
-          Right-to-left book (<a href="https://archive.org/search?query=page-progression%3Arl&sort=-week&and%5B%5D=lending%3A%22is_readable%22&and%5B%5D=mediatype%3A%22texts%22">Search for more</a>)
+          Right-to-left book (<a
+            href="https://archive.org/search?query=page-progression%3Arl&sort=-week&and%5B%5D=lending%3A%22is_readable%22&and%5B%5D=mediatype%3A%22texts%22">Search
+            for more</a>)
           <ul>
             <li>
               <a href="/BookReaderDemo/demo-internetarchive.html?ocaid=gendaitankashu00meijuoft">
@@ -128,16 +135,16 @@
               OCR with spaces inside each <code>&lt;WORD&gt;</code> element
               <ul>
                 <li><a href="/BookReaderDemo/demo-internetarchive.html?ocaid=theworksofplato01platiala">
-                  <i>The Works of Plato</i> by Plato
-                </a></li>
+                    <i>The Works of Plato</i> by Plato
+                  </a></li>
               </ul>
             </li>
             <li>
               Weird font-sizes/indents
               <ul>
                 <li><a href="/BookReaderDemo/demo-internetarchive.html?ocaid=cihm_58393#page/n3">
-                  Microfilm poster thing
-                </a></li>
+                    Microfilm poster thing
+                  </a></li>
               </ul>
             </li>
             <li>
@@ -169,33 +176,33 @@
               Normal book with chapters
               <ul>
                 <li><a href="/BookReaderDemo/demo-internetarchive.html?ocaid=adventureofsherl0000unse">
-                  <i>The Adventures of Sherlock Holmes</i> by Arthur Conan Doyle
-                </a></li>
+                    <i>The Adventures of Sherlock Holmes</i> by Arthur Conan Doyle
+                  </a></li>
                 <li><a href="/BookReaderDemo/demo-internetarchive.html?ocaid=jalna00dela">
-                  <i>Jalna</i> by Mazo de la Roche
-                </a></li>
+                    <i>Jalna</i> by Mazo de la Roche
+                  </a></li>
               </ul>
             </li>
             <li>
               Book preview
               <ul>
                 <li><a href="/BookReaderDemo/demo-internetarchive.html?ocaid=peoplewareproduc00dema_0">
-                  <i>Peopleware</i> by Tom DeMarco and Timothy Lister
-                </a></li>
+                    <i>Peopleware</i> by Tom DeMarco and Timothy Lister
+                  </a></li>
                 <li><a href="/BookReaderDemo/demo-internetarchive.html?ocaid=passionforbooksb00rabi">
-                  <i>A Passion for Books</i>
-                </a></li>
+                    <i>A Passion for Books</i>
+                  </a></li>
               </ul>
             </li>
             <li>
               Book with levelled chapters
               <ul>
                 <li><a href="/BookReaderDemo/demo-internetarchive.html?ocaid=notredamedepar01hugo">
-                  <i>Notre-Dame de Paris: Tome Premier</i> par Victor Hugo
-                </a></li>
+                    <i>Notre-Dame de Paris: Tome Premier</i> par Victor Hugo
+                  </a></li>
                 <li><a href="/BookReaderDemo/demo-internetarchive.html?ocaid=alanturingenigma0000hodg">
-                  <i>Alan Turing: The Enigma</i> by Andrew Hodges
-                </a></li>
+                    <i>Alan Turing: The Enigma</i> by Andrew Hodges
+                  </a></li>
               </ul>
             </li>
           </ul>
@@ -234,7 +241,7 @@
 
   <!-- Certain features, like Bookmarks, use modal-manager to draw their interface -->
   <modal-manager></modal-manager>
-  <script >
+  <script>
     // Set up demo things
     const iaBR = document.querySelector('ia-bookreader');
     const toggleLoginBtn = document.querySelector('#toggle-loggedin');
@@ -265,13 +272,14 @@
 
     // analytics stub
     window.archive_analytics = {
-      send_event_no_sampling: (category, action, label) => {}, //console.log('~~~ NO SAMPLE EVENT CALLED: ', { category, action, label }),
-      send_event: (category, action, label) => {}, //console.log('~~~ send_event SAMPLE EVENT CALLED: ', { category, action, label }),
-      send_ping: (category, action, label) => {}, //console.log('~~~ send_ping SAMPLE EVENT CALLED: ', { category, action, label }),
+      send_event_no_sampling: (category, action, label) => { }, //console.log('~~~ NO SAMPLE EVENT CALLED: ', { category, action, label }),
+      send_event: (category, action, label) => { }, //console.log('~~~ send_event SAMPLE EVENT CALLED: ', { category, action, label }),
+      send_ping: (category, action, label) => { }, //console.log('~~~ send_ping SAMPLE EVENT CALLED: ', { category, action, label }),
     }
   </script>
 
   <!-- IA fetch demo -->
   <script type="module" src="IADemoBr.js"></script>
 </body>
+
 </html>
